@@ -1,0 +1,57 @@
+# This .gitignore file should be placed at the root of your Unity project directory.
+#
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+
+# Asset meta data should be tracked for version control
+!/[Aa]ssets/**/*.meta
+!/[Pp]ackages/**/*.meta
+
+# Addressables generated content
+[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+
+# Visual Studio / Rider
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.csproj
+*.unityproj
+*.sln
+*.tmp
+*.stackdump
+
+# MonoDevelop
+*.pidb.meta
+
+# OS generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Crash reports
+sysinfo.txt
+
+# Unity cache server
+[Cc]ache/
+
+# JetBrains plugin
+.consulo/
