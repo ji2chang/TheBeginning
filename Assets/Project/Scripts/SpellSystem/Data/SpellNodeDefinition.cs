@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [CreateAssetMenu(fileName = "Node_", menuName = "术法/节点模板")]
 public class SpellNodeDefinition : ScriptableObject
