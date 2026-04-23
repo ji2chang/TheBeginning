@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(PlayerController))]
 public class PlayerLockOnLogic : MonoBehaviour
@@ -11,7 +10,6 @@ public class PlayerLockOnLogic : MonoBehaviour
 
     private Transform currentTarget;
     private bool isLockedOn;
-    private Keyboard keyboard;
     public Camera gameCamera;
 
     public bool IsLockedOn => isLockedOn;
@@ -19,23 +17,19 @@ public class PlayerLockOnLogic : MonoBehaviour
 
     private void Awake()
     {
-        keyboard = Keyboard.current;
         if (gameCamera == null)
             gameCamera = Camera.main;
     }
 
     private void Update()
     {
-        if (keyboard == null)
-            keyboard = Keyboard.current;
-
-        if (keyboard == null)
+        if (GameManager.Instance != null && GameManager.Instance.IsPaused)
             return;
 
         if (gameCamera == null)
             gameCamera = Camera.main;
 
-        if (keyboard[Key.K].wasPressedThisFrame)
+        if (InputManager.Instance != null && InputManager.Instance.IsLockTogglePressedThisFrame())
         {
             if (isLockedOn)
             {
@@ -50,7 +44,7 @@ public class PlayerLockOnLogic : MonoBehaviour
         if (!isLockedOn)
             return;
 
-        if (currentTarget == null || !IsInCameraView(transform.position))
+        if (currentTarget == null || !IsInCameraView(currentTarget.position))
         {
             ClearLock();
             return;
@@ -63,7 +57,7 @@ public class PlayerLockOnLogic : MonoBehaviour
 
     private void HandleTargetSwitch()
     {
-        if (keyboard[Key.Tab].wasPressedThisFrame)
+        if (InputManager.Instance != null && InputManager.Instance.IsSwitchTargetPressedThisFrame())
         {
             var visibleEnemies = GetVisibleEnemies();
             if (visibleEnemies.Length == 0)
@@ -96,11 +90,11 @@ public class PlayerLockOnLogic : MonoBehaviour
 
     private void HandleDistanceAdjust()
     {
-        if (keyboard[Key.Equals].wasPressedThisFrame || keyboard[Key.NumpadPlus].wasPressedThisFrame)
+        if (InputManager.Instance != null && InputManager.Instance.IsZoomInPressedThisFrame())
         {
             lockDistance += distanceStep;
         }
-        else if (keyboard[Key.Minus].wasPressedThisFrame || keyboard[Key.NumpadMinus].wasPressedThisFrame)
+        else if (InputManager.Instance != null && InputManager.Instance.IsZoomOutPressedThisFrame())
         {
             lockDistance = Mathf.Max(1f, lockDistance - distanceStep);
         }
@@ -168,11 +162,14 @@ public class PlayerLockOnLogic : MonoBehaviour
         float currentDistance = toTarget.magnitude;
 
         // Adjust distance with W/S keys
-        if (keyboard[Key.W].isPressed)
+        float verticalInput = InputManager.Instance != null ? InputManager.Instance.GetOrbitVertical() : 0f;
+        float horizontalInput = InputManager.Instance != null ? InputManager.Instance.GetOrbitHorizontal() : 0f;
+
+        if (verticalInput > 0.01f)
         {
             currentDistance -= orbitSpeed * Time.deltaTime * 0.1f;
         }
-        else if (keyboard[Key.S].isPressed)
+        else if (verticalInput < -0.01f)
         {
             currentDistance += orbitSpeed * Time.deltaTime * 0.1f;
         }
@@ -180,9 +177,9 @@ public class PlayerLockOnLogic : MonoBehaviour
         currentDistance = Mathf.Max(1f, currentDistance); // Minimum distance
 
         // Orbit with A/D keys
-        if (keyboard[Key.A].isPressed || keyboard[Key.D].isPressed)
+        if (Mathf.Abs(horizontalInput) > 0.01f)
         {
-            float direction = keyboard[Key.A].isPressed ? -1f : 1f;
+            float direction = horizontalInput < 0f ? -1f : 1f;
             transform.RotateAround(currentTarget.position, Vector3.up, direction * orbitSpeed * Time.deltaTime);
         }
         else

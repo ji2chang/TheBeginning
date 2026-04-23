@@ -19,11 +19,27 @@ public class SceneLoader : MonoBehaviour
 
     public void LoadScene(string sceneName)
     {
-        SceneManager.LoadScene(sceneName);
+        LoadSceneAsync(sceneName);
+    }
+
+    public void LoadSceneAsync(string sceneName)
+    {
+        StartCoroutine(LoadSceneRoutine(sceneName));
     }
 
     public void ReloadCurrentScene()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        LoadSceneAsync(SceneManager.GetActiveScene().name);
+    }
+
+    private System.Collections.IEnumerator LoadSceneRoutine(string sceneName)
+    {
+        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        while (!operation.isDone)
+        {
+            yield return null;
+        }
+
+        EventBus.Publish(GameEvents.OnSceneLoaded, sceneName);
     }
 }

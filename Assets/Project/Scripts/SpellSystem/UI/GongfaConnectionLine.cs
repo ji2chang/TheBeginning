@@ -15,7 +15,7 @@ public class GongfaConnectionLine : MonoBehaviour
         from = fromNode;
         to = toNode;
         EnsureRect();
-        Update();
+        RefreshLine();
     }
 
     private void Awake()
@@ -24,6 +24,11 @@ public class GongfaConnectionLine : MonoBehaviour
     }
 
     private void LateUpdate()
+    {
+        RefreshLine();
+    }
+
+    private void RefreshLine()
     {
         if (from == null || to == null)
         {

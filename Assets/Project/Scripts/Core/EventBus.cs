@@ -38,7 +38,16 @@ public static class EventBus
 
 public static class GameEvents
 {
-    public const string GamePaused = "GamePaused";
+    public const string OnPlayerHealthChanged = "OnPlayerHealthChanged";
+    public const string OnSpellCast = "OnSpellCast";
+    public const string OnEnemyKilled = "OnEnemyKilled";
+    public const string OnGamePaused = "OnGamePaused";
+    public const string OnSceneLoaded = "OnSceneLoaded";
+    public const string OnSpellCastModeChanged = "OnSpellCastModeChanged";
+    public const string OnSpellInputUpdated = "OnSpellInputUpdated";
+
+    // Legacy aliases kept for compatibility with old scripts.
+    public const string GamePaused = OnGamePaused;
     public const string SpellCastStarted = "SpellCastStarted";
     public const string SpellCastFinished = "SpellCastFinished";
     public const string TargetChanged = "TargetChanged";

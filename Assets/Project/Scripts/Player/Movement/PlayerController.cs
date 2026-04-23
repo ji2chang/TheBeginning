@@ -1,5 +1,10 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+
+public enum PlayerMovementState
+{
+    Free,
+    Stunned
+}
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
@@ -10,12 +15,11 @@ public class PlayerController : MonoBehaviour
 
     private CharacterController controller;
     private Vector3 moveDirection;
-    private Keyboard keyboard;
+    public PlayerMovementState movementState = PlayerMovementState.Free;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        keyboard = Keyboard.current;
         if (followCamera == null)
             followCamera = Camera.main;
     }
@@ -25,8 +29,19 @@ public class PlayerController : MonoBehaviour
         if (GameManager.Instance != null && GameManager.Instance.IsPaused)
             return;
 
-        if (keyboard == null)
-            keyboard = Keyboard.current;
+        if (InputManager.Instance != null && GameManager.Instance != null && InputManager.Instance.IsPausePressedThisFrame())
+        {
+            bool nextPaused = !GameManager.Instance.IsPaused;
+            GameManager.Instance.SetPaused(nextPaused);
+            return;
+        }
+
+        if (movementState == PlayerMovementState.Stunned)
+        {
+            controller.Move(Vector3.zero);
+            return;
+        }
+
         if (followCamera == null)
             followCamera = Camera.main;
 
@@ -35,12 +50,8 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateMovement()
     {
-        if (keyboard == null)
-            return;
-
-        float horizontal = (keyboard[Key.D].isPressed ? 1f : 0f) + (keyboard[Key.A].isPressed ? -1f : 0f);
-        float vertical = (keyboard[Key.W].isPressed ? 1f : 0f) + (keyboard[Key.S].isPressed ? -1f : 0f);
-        Vector3 input = new Vector3(horizontal, 0f, vertical).normalized;
+        Vector2 rawInput = InputManager.Instance != null ? InputManager.Instance.GetMoveInput() : Vector2.zero;
+        Vector3 input = new Vector3(rawInput.x, 0f, rawInput.y).normalized;
 
         Vector3 cameraForward = Vector3.forward;
         Vector3 cameraRight = Vector3.right;
@@ -56,6 +67,8 @@ public class PlayerController : MonoBehaviour
 
         if (input.sqrMagnitude > 0f)
         {
+            float horizontal = rawInput.x;
+            float vertical = rawInput.y;
             Vector3 worldMove = cameraForward * vertical + cameraRight * horizontal;
             worldMove.Normalize();
             Quaternion targetRotation = Quaternion.LookRotation(worldMove, Vector3.up);
@@ -68,5 +81,10 @@ public class PlayerController : MonoBehaviour
         }
 
         controller.Move(moveDirection * moveSpeed * Time.deltaTime);
+    }
+
+    public void SetStunned(bool stunned)
+    {
+        movementState = stunned ? PlayerMovementState.Stunned : PlayerMovementState.Free;
     }
 }

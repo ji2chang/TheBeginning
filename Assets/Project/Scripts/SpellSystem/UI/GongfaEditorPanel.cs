@@ -254,9 +254,9 @@ public class GongfaEditorPanel : MonoBehaviour
             spellNameInput.text = spell != null ? spell.spellName : string.Empty;
         }
 
-        if (spell != null && spell.rootNodes.Count > 0)
+        if (spell != null && spell.rootNode != null)
         {
-            BuildGraphFromSavedNode(spell.rootNodes[0], -1, new Vector2(0f, 0f), 0);
+            BuildGraphFromSavedNode(spell.rootNode, -1, new Vector2(0f, 0f), 0);
         }
 
         UpdateNameInteractable();
@@ -420,6 +420,17 @@ public class GongfaEditorPanel : MonoBehaviour
         SpellNode root = BuildSpellTreeFromRuntime(rootNodeId, new HashSet<int>());
         List<SpellNode> flat = FlattenTree(root);
         var report = SpellSynergyRules.Evaluate(flat);
+        var scrollPreview = ScriptableObject.CreateInstance<SpellScroll>();
+        scrollPreview.rootNode = root;
+        var validation = SpellScrollValidator.Validate(scrollPreview);
+        Destroy(scrollPreview);
+
+        if (!validation.IsValid)
+        {
+            SetRuleHint("保存失败：" + string.Join("；", validation.Errors));
+            return;
+        }
+
         if (!report.IsValid)
         {
             SetRuleHint("保存失败：" + string.Join("；", report.Errors));
@@ -490,6 +501,17 @@ public class GongfaEditorPanel : MonoBehaviour
             var root = BuildSpellTreeFromRuntime(rootNodeId, new HashSet<int>());
             var flat = FlattenTree(root);
             var report = SpellSynergyRules.Evaluate(flat);
+            var scrollPreview = ScriptableObject.CreateInstance<SpellScroll>();
+            scrollPreview.rootNode = root;
+            var validation = SpellScrollValidator.Validate(scrollPreview);
+            Destroy(scrollPreview);
+
+            if (!validation.IsValid)
+            {
+                SetRuleHint("结构错误：" + string.Join("；", validation.Errors));
+                return;
+            }
+
             if (report.IsValid)
             {
                 SetRuleHint($"基础消耗 {report.BaseCost:0}  |  最终灵力 {report.FinalCost:0}");
@@ -566,6 +588,12 @@ public class GongfaEditorPanel : MonoBehaviour
             utility = source.utility,
             spiritCost = source.spiritCost,
             key = source.key,
+            nodeId = source.nodeId,
+            element = source.element,
+            assignedKey = source.assignedKey,
+            depth = source.depth,
+            enhanceLevel = source.enhanceLevel,
+            embeddedGem = source.embeddedGem,
             isParallelGroup = source.isParallelGroup,
             maxSimultaneousTime = source.maxSimultaneousTime,
             effect = source.effect == null

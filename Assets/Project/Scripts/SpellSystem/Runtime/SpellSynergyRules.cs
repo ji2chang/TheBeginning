@@ -51,13 +51,14 @@ public static class SpellSynergyRules
                 continue;
             }
 
-            hasElement |= node.elementType != ElementType.None;
+            ElementType element = node.RuntimeElement;
+            hasElement |= element != ElementType.None;
             hasShape |= node.shape != SpellShape.None;
 
-            hasLight |= node.elementType == ElementType.Light;
-            hasDark |= node.elementType == ElementType.Dark;
-            hasFire |= node.elementType == ElementType.Fire;
-            hasMetal |= node.elementType == ElementType.Metal;
+            hasLight |= element == ElementType.Light;
+            hasDark |= element == ElementType.Dark;
+            hasFire |= element == ElementType.Fire;
+            hasMetal |= element == ElementType.Metal;
 
             hasArea |= node.spellType == SpellType.Area;
             hasSpread |= node.spellType == SpellType.Spread;
@@ -200,7 +201,7 @@ public static class SpellSynergyRules
         }
 
         int total = 0;
-        total += GetElementCost(node.elementType);
+        total += GetElementCost(node.RuntimeElement);
         total += GetShapeCost(node.shape);
         total += GetTypeCost(node.spellType);
         total += GetUtilityCost(node.utility);

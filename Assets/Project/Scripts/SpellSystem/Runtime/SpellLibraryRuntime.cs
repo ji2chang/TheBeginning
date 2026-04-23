@@ -43,10 +43,7 @@ public class SpellLibraryRuntime : MonoBehaviour
                 continue;
             }
 
-            foreach (var root in scroll.rootNodes)
-            {
-                CollectNodeTemplates(root, result, seen);
-            }
+            CollectNodeTemplates(scroll.rootNode, result, seen);
         }
 
         return result;
@@ -69,8 +66,8 @@ public class SpellLibraryRuntime : MonoBehaviour
         scroll.spellId = Guid.NewGuid().ToString("N");
         scroll.spellName = spellName.Trim();
         scroll.isSystemSpell = false;
-        scroll.rootNodes = BuildRootNodes(chainNodes);
-        scroll.manaCost = report.FinalCost;
+        scroll.rootNode = BuildRootNode(chainNodes);
+        scroll.manaCost = Mathf.RoundToInt(report.FinalCost);
 
         playerSpells.Add(scroll);
         byId[scroll.spellId] = scroll;
@@ -88,8 +85,14 @@ public class SpellLibraryRuntime : MonoBehaviour
         scroll.spellId = Guid.NewGuid().ToString("N");
         scroll.spellName = spellName.Trim();
         scroll.isSystemSpell = false;
-        scroll.rootNodes = new List<SpellNode> { CloneNodeDeep(rootNode) };
-        scroll.manaCost = finalCost;
+        scroll.rootNode = CloneNodeDeep(rootNode);
+        scroll.manaCost = Mathf.RoundToInt(finalCost);
+
+        var validation = SpellScrollValidator.Validate(scroll);
+        if (!validation.IsValid)
+        {
+            return null;
+        }
 
         playerSpells.Add(scroll);
         byId[scroll.spellId] = scroll;
@@ -109,8 +112,8 @@ public class SpellLibraryRuntime : MonoBehaviour
             return false;
         }
 
-        target.rootNodes = BuildRootNodes(chainNodes);
-        target.manaCost = report.FinalCost;
+        target.rootNode = BuildRootNode(chainNodes);
+        target.manaCost = Mathf.RoundToInt(report.FinalCost);
         return true;
     }
 
@@ -121,9 +124,9 @@ public class SpellLibraryRuntime : MonoBehaviour
             return false;
         }
 
-        target.rootNodes = new List<SpellNode> { CloneNodeDeep(rootNode) };
-        target.manaCost = finalCost;
-        return true;
+        target.rootNode = CloneNodeDeep(rootNode);
+        target.manaCost = Mathf.RoundToInt(finalCost);
+        return SpellScrollValidator.Validate(target).IsValid;
     }
 
     private void InitializeSpellIds()
@@ -152,11 +155,11 @@ public class SpellLibraryRuntime : MonoBehaviour
         }
     }
 
-    private static List<SpellNode> BuildRootNodes(List<SpellNode> chainNodes)
+    private static SpellNode BuildRootNode(List<SpellNode> chainNodes)
     {
         if (chainNodes == null || chainNodes.Count == 0)
         {
-            return new List<SpellNode>();
+            return null;
         }
 
         var cloned = new List<SpellNode>(chainNodes.Count);
@@ -170,7 +173,7 @@ public class SpellLibraryRuntime : MonoBehaviour
             cloned[i].children.Add(cloned[i + 1]);
         }
 
-        return new List<SpellNode> { cloned[0] };
+        return cloned[0];
     }
 
     private static SpellNode CloneNodeWithoutChildren(SpellNode source)

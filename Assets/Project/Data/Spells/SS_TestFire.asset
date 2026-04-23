@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8adb0edb34dd8d54cb550764738cfe48, type: 3}
+  m_Name: SS_TestFire
+  m_EditorClassIdentifier: 
+  scrollId: test_fire
+  scrollName: "\u6D4B\u8BD5\u706B\u672F"
+  icon: {fileID: 0}
+  rootNode:
+    nodeId: db12ba635cd54372a894f815bbbbe042
+    element: 4
+    assignedKey: 113
+    children: []
+    depth: 0
+    enhanceLevel: 0
+    embeddedGem: 0
+    nodeName: 
+    icon: {fileID: 0}
+    elementType: 0
+    shape: 0
+    spellType: 0
+    utility: 2
+    spiritCost: 0
+    key: 0
+    isParallelGroup: 0
+    maxSimultaneousTime: 1
+    effect:
+      power: 1
+      range: 1
+      description: 
+  rootNodes:
+  - nodeId: db12ba635cd54372a894f815bbbbe042
+    element: 0
+    assignedKey: 0
+    children: []
+    depth: 0
+    enhanceLevel: 0
+    embeddedGem: 0
+    nodeName: 
+    icon: {fileID: 0}
+    elementType: 0
+    shape: 0
+    spellType: 0
+    utility: 0
+    spiritCost: 0
+    key: 0
+    isParallelGroup: 0
+    maxSimultaneousTime: 1
+    effect:
+      power: 1
+      range: 1
+      description: 
+  comboWindow: 1
+  manaCost: 10
+  cooldown: 1
+  isSystemSpell: 1

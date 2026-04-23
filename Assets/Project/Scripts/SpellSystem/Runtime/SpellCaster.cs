@@ -1,146 +1,173 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(PlayerAttribute))]
 public class SpellCaster : MonoBehaviour
 {
     public SpellScroll activeSpellScroll;
+    public bool isCastingMode;
+    public float castFailStunSeconds = 0.5f;
 
-    private int currentRootIndex;
-    private SpellNode currentNode;
-    private List<Key> pendingParallelKeys = new List<Key>();
-    private float parallelStartTime;
-    private Keyboard keyboard;
+    private readonly Queue<KeyCode> inputBuffer = new Queue<KeyCode>();
+    private readonly List<KeyCode> inputHistory = new List<KeyCode>();
+    private readonly List<float> inputTimes = new List<float>();
+    private float lastCastTime = -999f;
+    private PlayerController playerController;
 
     private void Awake()
     {
-        keyboard = Keyboard.current;
+        playerController = GetComponent<PlayerController>();
     }
 
     private void Update()
     {
-        if (keyboard == null)
-            keyboard = Keyboard.current;
-
-        if (activeSpellScroll == null || keyboard == null)
+        if (activeSpellScroll == null || InputManager.Instance == null)
             return;
 
-        HandleInput();
-    }
-
-    private void HandleInput()
-    {
-        if (currentNode == null)
+        if (!isCastingMode)
         {
-            if (activeSpellScroll.rootNodes.Count == 0)
-                return;
-
-            currentRootIndex = 0;
-            currentNode = activeSpellScroll.rootNodes[currentRootIndex];
-            EnterNode(currentNode);
-        }
-
-        if (currentNode.isParallelGroup)
-        {
-            HandleParallelGroup();
-        }
-        else
-        {
-            if (keyboard.anyKey.wasPressedThisFrame)
+            if (InputManager.Instance.IsSpellConfirmPressedThisFrame())
             {
-                foreach (var keyControl in keyboard.allKeys)
-                {
-                    if (keyControl.wasPressedThisFrame && keyControl.keyCode != Key.None)
-                    {
-                        if (keyControl.keyCode == currentNode.key)
-                        {
-                            AdvanceToNextNode();
-                        }
-                        else
-                        {
-                            ResetSpellCast();
-                        }
-                        break;
-                    }
-                }
+                isCastingMode = true;
+                inputBuffer.Clear();
+                inputHistory.Clear();
+                inputTimes.Clear();
+                EventBus.Publish(GameEvents.OnSpellCastModeChanged, true);
             }
-        }
-    }
-
-    private void HandleParallelGroup()
-    {
-        if (keyboard == null)
-            return;
-
-        if (pendingParallelKeys.Count == 0)
-        {
-            parallelStartTime = Time.time;
-        }
-
-        foreach (var keyControl in keyboard.allKeys)
-        {
-            if (keyControl.wasPressedThisFrame && keyControl.keyCode != Key.None)
-            {
-                if (!pendingParallelKeys.Contains(keyControl.keyCode))
-                {
-                    pendingParallelKeys.Add(keyControl.keyCode);
-                }
-            }
-        }
-
-        if (pendingParallelKeys.Count > 0)
-        {
-            if (Time.time - parallelStartTime > currentNode.maxSimultaneousTime)
-            {
-                ResetSpellCast();
-                return;
-            }
-
-            bool valid = pendingParallelKeys.Contains(currentNode.key);
-            if (!valid)
-            {
-                ResetSpellCast();
-                return;
-            }
-
-            if (pendingParallelKeys.Count >= currentNode.children.Count)
-            {
-                AdvanceToNextNode();
-            }
-        }
-    }
-
-    private void EnterNode(SpellNode node)
-    {
-        currentNode = node;
-        pendingParallelKeys.Clear();
-    }
-
-    private void AdvanceToNextNode()
-    {
-        if (currentNode.children.Count == 0)
-        {
-            CastSpell();
-            ResetSpellCast();
             return;
         }
 
-        currentNode = currentNode.children[0];
-        EnterNode(currentNode);
+        if (!TryCollectThisFrameKey(out KeyCode pressedKey))
+        {
+            return;
+        }
+
+        inputBuffer.Enqueue(pressedKey);
+        inputHistory.Add(pressedKey);
+        inputTimes.Add(Time.time);
+        EventBus.Publish(GameEvents.OnSpellInputUpdated, new List<KeyCode>(inputHistory));
+        TryValidateAndCast();
     }
 
-    private void CastSpell()
+    private void TryValidateAndCast()
     {
-        EventBus.Publish(GameEvents.SpellCastStarted, activeSpellScroll);
+        if (Time.time - lastCastTime < activeSpellScroll.cooldown)
+        {
+            return;
+        }
+
+        SpellNode root = activeSpellScroll.rootNode;
+        if (root == null)
+        {
+            FailCast();
+            return;
+        }
+
+        Queue<KeyCode> validationBuffer = new Queue<KeyCode>(inputBuffer);
+        Queue<float> timeBuffer = new Queue<float>(inputTimes);
+        if (!ValidateNode(root, validationBuffer, timeBuffer))
+        {
+            return;
+        }
+
+        if (validationBuffer.Count > 0 || timeBuffer.Count > 0)
+        {
+            return;
+        }
+
         SpellEffectResolver.Resolve(activeSpellScroll);
-        EventBus.Publish(GameEvents.SpellCastFinished, activeSpellScroll);
+        EventBus.Publish(GameEvents.OnSpellCast, activeSpellScroll);
+        lastCastTime = Time.time;
+        isCastingMode = false;
+        inputBuffer.Clear();
+        inputHistory.Clear();
+        inputTimes.Clear();
+        EventBus.Publish(GameEvents.OnSpellCastModeChanged, false);
     }
 
-    private void ResetSpellCast()
+    private bool ValidateNode(SpellNode node, Queue<KeyCode> buffer, Queue<float> timeBuffer)
     {
-        currentNode = null;
-        pendingParallelKeys.Clear();
+        if (node == null)
+        {
+            return false;
+        }
+
+        KeyCode expectedKey = node.GetRuntimeKey();
+        if (buffer.Count == 0 || expectedKey == KeyCode.None || buffer.Peek() != expectedKey)
+        {
+            return false;
+        }
+
+        buffer.Dequeue();
+        if (timeBuffer.Count == 0)
+        {
+            return false;
+        }
+
+        float currentNodeTime = timeBuffer.Dequeue();
+        if (node.IsLeaf)
+        {
+            return true;
+        }
+
+        float previousTime = currentNodeTime;
+        foreach (var child in node.children)
+        {
+            if (child == null)
+            {
+                return false;
+            }
+
+            if (timeBuffer.Count == 0)
+            {
+                return false;
+            }
+
+            float nextTime = timeBuffer.Peek();
+            if (nextTime - previousTime > activeSpellScroll.comboWindow)
+            {
+                return false;
+            }
+
+            if (!ValidateNode(child, buffer, timeBuffer))
+            {
+                return false;
+            }
+
+            previousTime = nextTime;
+        }
+
+        return true;
+    }
+
+    private bool TryCollectThisFrameKey(out KeyCode key)
+    {
+        key = KeyCode.None;
+        if (InputManager.Instance == null)
+        {
+            return false;
+        }
+
+        return InputManager.Instance.TryGetAnyPressedKeyThisFrame(out key);
+    }
+
+    private void FailCast()
+    {
+        isCastingMode = false;
+        inputBuffer.Clear();
+        inputHistory.Clear();
+        inputTimes.Clear();
+        EventBus.Publish(GameEvents.OnSpellCastModeChanged, false);
+        if (playerController != null)
+        {
+            StartCoroutine(RecoverFromStun());
+        }
+    }
+
+    private System.Collections.IEnumerator RecoverFromStun()
+    {
+        playerController.SetStunned(true);
+        yield return new WaitForSeconds(castFailStunSeconds);
+        playerController.SetStunned(false);
     }
 }

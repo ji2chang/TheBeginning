@@ -1,18 +1,39 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "NewSpellScroll", menuName = "Spell System/Spell Scroll")]
+[CreateAssetMenu(fileName = "NewSpellScroll", menuName = "术法卷轴")]
 public class SpellScroll : ScriptableObject
 {
-    [Header("Identity")]
-    public string spellId;
-    public string spellName;
+    public string scrollId;
+    public string scrollName;
+    public Sprite icon;
+    public SpellNode rootNode;
+    [HideInInspector] [SerializeField] private List<SpellNode> rootNodes = new List<SpellNode>();
+    public float comboWindow = 1.0f;
+    public int manaCost;
+    public float cooldown;
+
+    [Header("Editor/Legacy")]
     public bool isSystemSpell = true;
 
-    [Header("Spell Graph")]
-    public List<SpellNode> rootNodes = new List<SpellNode>();
-    public Sprite icon;
+    // Legacy aliases for older scripts/assets.
+    public string spellId
+    {
+        get => scrollId;
+        set => scrollId = value;
+    }
 
-    [Header("Cost")]
-    public float manaCost = 10f;
+    public string spellName
+    {
+        get => scrollName;
+        set => scrollName = value;
+    }
+
+    private void OnValidate()
+    {
+        if (rootNode == null && rootNodes != null && rootNodes.Count > 0)
+        {
+            rootNode = rootNodes[0];
+        }
+    }
 }

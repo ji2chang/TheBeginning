@@ -1,4 +1,5 @@
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,9 +25,12 @@ public class SpellGraphEditor : EditorWindow
             return;
         }
 
+        EditorGUI.BeginChangeCheck();
         scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
-        EditorGUILayout.LabelField("Spell Name", currentScroll.spellName);
-        EditorGUILayout.LabelField("Mana Cost", currentScroll.manaCost.ToString());
+        currentScroll.spellName = EditorGUILayout.TextField("Spell Name", currentScroll.spellName);
+        currentScroll.manaCost = EditorGUILayout.IntField("Mana Cost", currentScroll.manaCost);
+        currentScroll.comboWindow = EditorGUILayout.FloatField("Combo Window", currentScroll.comboWindow);
+        currentScroll.cooldown = EditorGUILayout.FloatField("Cooldown", currentScroll.cooldown);
         EditorGUILayout.Space();
 
         if (GUILayout.Button("Validate Spell Scroll"))
@@ -35,44 +39,70 @@ public class SpellGraphEditor : EditorWindow
         }
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("Root Nodes", EditorStyles.boldLabel);
-        if (currentScroll.rootNodes.Count == 0)
+        EditorGUILayout.LabelField("Root Node", EditorStyles.boldLabel);
+        if (currentScroll.rootNode == null && GUILayout.Button("Create Root Node"))
         {
-            EditorGUILayout.HelpBox("This spell scroll does not contain any root nodes.", MessageType.Warning);
+            currentScroll.rootNode = new SpellNode();
+        }
+
+        SpellNode root = currentScroll.rootNode;
+        if (root == null)
+        {
+            EditorGUILayout.HelpBox("This spell scroll does not contain root node.", MessageType.Warning);
         }
         else
         {
-            foreach (var node in currentScroll.rootNodes)
-            {
-                DrawNode(node, 0);
-            }
+            DrawNode(root, 0, null, -1);
         }
 
         EditorGUILayout.EndScrollView();
+
+        if (EditorGUI.EndChangeCheck())
+        {
+            EditorUtility.SetDirty(currentScroll);
+        }
     }
 
-    private void DrawNode(SpellNode node, int indent)
+    private void DrawNode(SpellNode node, int indent, List<SpellNode> parentChildren, int indexInParent)
     {
         EditorGUI.indentLevel = indent;
         EditorGUILayout.BeginVertical("box");
-        EditorGUILayout.LabelField(node.nodeName, EditorStyles.boldLabel);
-        EditorGUILayout.LabelField("Key", node.key.ToString());
-        EditorGUILayout.LabelField("Element", node.elementType.ToString());
-        EditorGUILayout.LabelField("Parallel Group", node.isParallelGroup.ToString());
+        EditorGUILayout.LabelField(string.IsNullOrWhiteSpace(node.nodeName) ? node.nodeId : node.nodeName, EditorStyles.boldLabel);
+
+        node.nodeName = EditorGUILayout.TextField("Node Name", node.nodeName);
+        node.assignedKey = (KeyCode)EditorGUILayout.EnumPopup("Assigned Key", node.assignedKey);
+        node.element = (ElementType)EditorGUILayout.EnumPopup("Element", node.element);
+        node.enhanceLevel = EditorGUILayout.IntField("Enhance Level", node.enhanceLevel);
+        node.isParallelGroup = EditorGUILayout.Toggle("Parallel Group", node.isParallelGroup);
+        node.maxSimultaneousTime = EditorGUILayout.FloatField("Max Simultaneous Time", node.maxSimultaneousTime);
+
+        if (parentChildren != null && indexInParent >= 0 && GUILayout.Button("Remove Node"))
+        {
+            parentChildren.RemoveAt(indexInParent);
+            EditorGUILayout.EndVertical();
+            return;
+        }
+
+        if (GUILayout.Button("Add Child Node"))
+        {
+            node.children.Add(new SpellNode());
+        }
+
         EditorGUILayout.LabelField("Children", node.children.Count.ToString());
         EditorGUILayout.EndVertical();
 
-        foreach (var child in node.children)
+        for (int i = 0; i < node.children.Count; i++)
         {
-            DrawNode(child, indent + 1);
+            DrawNode(node.children[i], indent + 1, node.children, i);
         }
     }
 
     private void ValidateSpellScroll(SpellScroll scroll)
     {
-        if (scroll.rootNodes.Count == 0)
+        var result = SpellScrollValidator.Validate(scroll);
+        if (!result.IsValid)
         {
-            Debug.LogWarning("SpellScroll validation failed: no root nodes.");
+            Debug.LogWarning("SpellScroll validation failed: " + string.Join(" | ", result.Errors));
             return;
         }
 

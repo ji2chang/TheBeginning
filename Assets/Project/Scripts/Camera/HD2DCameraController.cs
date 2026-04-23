@@ -9,12 +9,15 @@ public class HD2DCameraController : MonoBehaviour
 
     private Camera cameraComponent;
     private Transform currentTarget;
+    private bool lockMode;
+    private float zoomSize = 6f;
 
     private void Awake()
     {
         cameraComponent = GetComponent<Camera>();
         cameraComponent.orthographic = true;
-        cameraComponent.orthographicSize = orthographicSize;
+        zoomSize = orthographicSize;
+        cameraComponent.orthographicSize = zoomSize;
         
         // Auto-find player reference if not assigned
         if (player == null)
@@ -37,22 +40,46 @@ public class HD2DCameraController : MonoBehaviour
         if (payload is Transform target && target != null)
         {
             currentTarget = target;
+            lockMode = true;
         }
         else
         {
             // If target is null or not a Transform, follow the player
             currentTarget = player;
+            lockMode = false;
         }
     }
 
     private void LateUpdate()
     {
-        if (player == null || currentTarget == null)
+        if (player == null)
             return;
 
-        Vector3 desiredPosition = currentTarget.position + offset;
+        HandleZoomInput();
+
+        Vector3 followPoint = player.position;
+        if (lockMode && currentTarget != null)
+        {
+            followPoint = (player.position + currentTarget.position) * 0.5f;
+        }
+
+        Vector3 desiredPosition = followPoint + offset;
         transform.position = Vector3.Lerp(transform.position, desiredPosition, Time.deltaTime * followSpeed);
-        transform.rotation = Quaternion.Euler(60f, 0f, 0f);
+        transform.rotation = Quaternion.Euler(30f, 45f, 0f);
+    }
+
+    private void HandleZoomInput()
+    {
+        if (InputManager.Instance != null && InputManager.Instance.IsZoomInPressedThisFrame())
+        {
+            zoomSize = Mathf.Max(5f, zoomSize - 0.5f);
+        }
+        else if (InputManager.Instance != null && InputManager.Instance.IsZoomOutPressedThisFrame())
+        {
+            zoomSize = Mathf.Min(8f, zoomSize + 0.5f);
+        }
+
+        cameraComponent.orthographicSize = Mathf.Lerp(cameraComponent.orthographicSize, zoomSize, Time.deltaTime * 8f);
     }
 }
 

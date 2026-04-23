@@ -7,15 +7,18 @@ public static class SpellEffectResolver
         if (spellScroll == null)
             return;
 
-        foreach (var node in spellScroll.rootNodes)
-        {
-            ResolveNode(node);
-        }
+        ResolveNode(spellScroll.rootNode);
     }
 
     private static void ResolveNode(SpellNode node)
     {
-        switch (node.elementType)
+        if (node == null)
+        {
+            return;
+        }
+
+        ElementType element = node.RuntimeElement;
+        switch (element)
         {
             case ElementType.Light:
                 Debug.Log($"Resolve Light effect: {node.nodeName}");
@@ -39,7 +42,7 @@ public static class SpellEffectResolver
                 Debug.Log($"Resolve Ice effect: {node.nodeName}");
                 break;
             default:
-                Debug.Log($"Resolve element {node.elementType} for {node.nodeName}");
+                Debug.Log($"Resolve element {element} for {node.nodeName}");
                 break;
         }
 
