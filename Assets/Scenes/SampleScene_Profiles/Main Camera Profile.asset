@@ -79,19 +79,19 @@ MonoBehaviour:
   active: 1
   enabled:
     overrideState: 1
-    value: 1
+    value: 0
   focusDistance:
     overrideState: 1
-    value: 20
+    value: 12
   aperture:
     overrideState: 1
-    value: 0.8
+    value: 1.1
   focalLength:
     overrideState: 1
-    value: 72
+    value: 54
   kernelSize:
     overrideState: 1
-    value: 2
+    value: 1
 --- !u!114 &4962795321212389015
 MonoBehaviour:
   m_ObjectHideFlags: 3
@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adb84e30e02715445aeb9959894e3b4d, type: 3}
   m_Name: ColorGrading
   m_EditorClassIdentifier: 
-  active: 0
+  active: 1
   enabled:
     overrideState: 1
     value: 1

@@ -36,7 +36,6 @@ public class PlayerController : MonoBehaviour
 
         if (movementState == PlayerMovementState.Stunned)
         {
-            // Stunned 时仍然需要调用 SimpleMove 来维持重力？传 Vector3.zero 即可
             controller.SimpleMove(Vector3.zero);
             return;
         }
@@ -73,8 +72,6 @@ public class PlayerController : MonoBehaviour
             moveDirection = cameraForward * vertical + cameraRight * horizontal;
             moveDirection.Normalize();
         }
-
-        // SimpleMove 会自动应用重力，只需传入水平移动方向（Y 轴会被忽略）[citation:1]
         // 速度单位是 米/秒
         controller.SimpleMove(moveDirection * moveSpeed);
     }
