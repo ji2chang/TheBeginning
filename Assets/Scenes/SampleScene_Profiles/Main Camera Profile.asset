@@ -18,22 +18,22 @@ MonoBehaviour:
     value: 1
   intensity:
     overrideState: 1
-    value: 3
+    value: 100
   threshold:
     overrideState: 1
-    value: 1
+    value: 100
   softKnee:
     overrideState: 1
-    value: 0.238
+    value: 0.331
   clamp:
     overrideState: 1
-    value: 76876
+    value: 0
   diffusion:
     overrideState: 1
-    value: 7.67
+    value: 3.87
   anamorphicRatio:
     overrideState: 1
-    value: 0
+    value: 0.04
   color:
     overrideState: 1
     value: {r: 1, g: 1, b: 1, a: 1}
@@ -79,7 +79,7 @@ MonoBehaviour:
   active: 1
   enabled:
     overrideState: 1
-    value: 0
+    value: 1
   focusDistance:
     overrideState: 1
     value: 12

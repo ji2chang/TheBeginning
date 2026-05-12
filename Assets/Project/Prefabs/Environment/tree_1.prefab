@@ -29,8 +29,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 53.6, y: 0, z: 159.53102}
-  m_LocalScale: {x: 15, y: 20, z: 6}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 9, y: 12, z: 3.6000001}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -57,7 +57,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 2b6608b3742470247930d1ae962e0912, type: 2}
+  - {fileID: 2100000, guid: be88281fee2b69b4c856e45b4c6f6135, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -120,5 +120,5 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.04666692, y: 0.20000042, z: 0.06666688}
-  m_Center: {x: 0.000000031789146, y: 0.10000021, z: 0.033333454}
+  m_Size: {x: 0.046666928, y: 0.20000045, z: 0.09250934}
+  m_Center: {x: 0.000000031458008, y: 0.100000225, z: 0.020412214}
