@@ -113,7 +113,7 @@ MonoBehaviour:
     value: 0
   color:
     overrideState: 1
-    value: {r: 0.5486828, g: 0.57684284, b: 0.8490566, a: 1}
+    value: {r: 0.48598254, g: 0.5165382, b: 0.6320754, a: 1}
   center:
     overrideState: 0
     value: {x: 0.5, y: 0.5}
