@@ -1,2 +1,20 @@
 *.fbx filter=lfs diff=lfs merge=lfs -text
 *.png filter=lfs diff=lfs merge=lfs -text
+* text=auto eol=lf
+
+*.cs text
+*.shader text
+*.compute text
+*.cginc text
+
+*.meta text
+*.mat text
+*.anim text
+*.unity text
+*.prefab text
+*.asset text
+
+*.png binary
+*.jpg binary
+*.fbx binary
+*.wav binary
